@@ -54,7 +54,7 @@ static void olay(u64 durum, u64 p, void *u) { if (durum == SYSUTIL_EXIT_GAME) ca
 static void ekran_ac(void) {
     videoState st; videoResolution res; videoConfiguration cfg;
     void *host = memalign(1024 * 1024, 1024 * 1024);
-    rsxInit(&ctx, 0x10000, 1024 * 1024, host);
+    ctx = rsxInit(0x10000, 1024 * 1024, host);
     videoGetState(0, 0, &st);
     videoGetResolution(st.displayMode.resolution, &res);
     W = res.width; H = res.height;
