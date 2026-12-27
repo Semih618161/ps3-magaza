@@ -161,6 +161,8 @@ static int ilerleme(void *v, double toplam, double inen, double a, double b) {
     return iptal || !calis;
 }
 
+static int son_hata;
+
 static int indir(const char *url, const char *hedef, const char *sertifika) {
     char gecici[600];
     snprintf(gecici, sizeof gecici, "%s.part", hedef);
@@ -178,6 +180,7 @@ static int indir(const char *url, const char *hedef, const char *sertifika) {
     curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(c, CURLOPT_PROGRESSFUNCTION, ilerleme);
     CURLcode r = curl_easy_perform(c);
+    son_hata = r;
     curl_easy_cleanup(c);
     int ok = fclose(f) == 0 && r == CURLE_OK;
     if (ok) { remove(hedef); ok = rename(gecici, hedef) == 0; }
@@ -239,8 +242,9 @@ int main(void) {
                     snprintf(yol, sizeof yol, "/dev_hdd0/packages/%s", ad(linkler[i]));
                 else
                     snprintf(yol, sizeof yol, "%s/indirilen/%s", usb, ad(linkler[i]));
+                son_hata = 0;
                 int ok = indir(linkler[i], yol, sertifika);
-                snprintf(m, sizeof m, "%s %.60s", ok ? "TAMAM" : iptal ? "IPTAL" : "HATA", ad(linkler[i]));
+                snprintf(m, sizeof m, "%s %d %.60s", ok ? "TAMAM" : iptal ? "IPTAL" : "HATA", son_hata, ad(linkler[i]));
                 ekle(m);
                 snprintf(yol, sizeof yol, "%s/gecmis.txt", usb);
                 if ((f = fopen(yol, "a"))) { fprintf(f, "%s\n", m); fclose(f); }
